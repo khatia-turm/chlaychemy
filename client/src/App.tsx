@@ -1,122 +1,141 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useAppSelector } from "./app/hooks";
+import { Daisy, Icon } from "./components/Illustrations";
+import { Hero, Studio } from "./components/Studio";
+import Collection from "./components/Collection";
+import ShopDialog, { type Panel } from "./components/ShopDialog";
+import { useGetProductsQuery } from "./services/shopApi";
 
-function App() {
-  const [count, setCount] = useState(0)
+const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+function subscribe(callback: () => void) {
+  preference.addEventListener("change", callback);
+  return () => preference.removeEventListener("change", callback);
+}
+const getPreference = () => preference.matches;
 
+function Logo() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <a className="logo" href="#top">
+      claychemy
+      <Daisy />
+    </a>
+  );
 }
 
-export default App
+export default function App() {
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const reduced = useSyncExternalStore(subscribe, getPreference);
+  const count = useAppSelector(({ cart }) =>
+    cart.items.reduce((sum, line) => sum + line.quantity, 0),
+  );
+  const query = useGetProductsQuery({ page: 1, pageSize: 50 });
+  const products = query.data?.products ?? [];
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("arrived");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -4% 0px" },
+    );
+    document
+      .querySelectorAll("[data-reveal]")
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  function open(next: Panel) {
+    setMenu(false);
+    setPanel(next);
+  }
+
+  return (
+    <div className="site" id="top" data-paused={paused || reduced}>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <div className="announcement">
+        <a href="#collection">
+          <Daisy /> Fresh from the kiln · Shop the latest pieces <Daisy />
+        </a>
+        {!reduced && (
+          <button
+            aria-label={paused ? "Resume motion" : "Pause motion"}
+            onClick={() => setPaused(!paused)}
+          >
+            <Icon name={paused ? "play" : "pause"} />
+          </button>
+        )}
+      </div>
+      <header
+        className="header wrap"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setMenu(false);
+        }}
+      >
+        <Logo />
+        <nav className={menu ? "open" : ""} id="navigation" aria-label="Main">
+          <a onClick={() => setMenu(false)} href="#collection">
+            Shop ceramics
+          </a>
+          <a onClick={() => setMenu(false)} href="#studio">
+            Our story
+          </a>
+          <a onClick={() => setMenu(false)} href="#notes">
+            Field notes
+          </a>
+        </nav>
+        <div className="tools">
+          <button aria-label="Search ceramics" onClick={() => open("search")}>
+            <Icon name="search" />
+          </button>
+          <button
+            aria-label={"Open basket, " + count + " items"}
+            onClick={() => open("basket")}
+          >
+            <Icon name="bag" />
+            <span>Basket</span> ({count})
+          </button>
+          <button
+            className="menu"
+            aria-controls="navigation"
+            aria-expanded={menu}
+            aria-label={menu ? "Close menu" : "Open menu"}
+            onClick={() => setMenu(!menu)}
+          >
+            <Icon name={menu ? "close" : "menu"} />
+          </button>
+        </div>
+      </header>
+      <main id="main" onClick={() => setMenu(false)}>
+        <Hero paused={paused || reduced} products={products} open={open} />
+        <Collection query={query} open={open} />
+        <Studio />
+      </main>
+      <footer>
+        <div className="wrap">
+          <Logo />
+          <p>Handmade for the beautifully ordinary.</p>
+          <a href="#top">
+            Back to the top <Icon name="arrowUp" />
+          </a>
+        </div>
+      </footer>
+      {panel && (
+        <ShopDialog
+          panel={panel}
+          query={query}
+          open={open}
+          close={() => setPanel(null)}
+        />
+      )}
+    </div>
+  );
+}

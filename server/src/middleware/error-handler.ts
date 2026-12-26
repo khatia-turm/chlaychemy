@@ -1,0 +1,59 @@
+import type { ErrorRequestHandler } from "express";
+import { HttpError } from "../errors/http-error.js";
+
+export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (error instanceof HttpError) {
+    res.status(error.status).json({
+      error: { code: error.code, message: error.message },
+    });
+    return;
+  }
+
+  if (error instanceof Error && "type" in error) {
+    if (
+      error.type === "charset.unsupported" ||
+      error.type === "encoding.unsupported"
+    ) {
+      res.status(415).json({
+        error: {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "Send the order as UTF-8 JSON.",
+        },
+      });
+      return;
+    }
+
+    if (error.type === "entity.parse.failed") {
+      res.status(400).json({
+        error: {
+          code: "INVALID_JSON",
+          message: "Request body must be valid JSON.",
+        },
+      });
+      return;
+    }
+
+    if (error.type === "entity.too.large") {
+      res.status(413).json({
+        error: {
+          code: "PAYLOAD_TOO_LARGE",
+          message: "Request body must not exceed 32 KB.",
+        },
+      });
+      return;
+    }
+  }
+
+  console.error("Unhandled API error:", error);
+  res.status(500).json({
+    error: {
+      code: "INTERNAL_ERROR",
+      message: "Unable to complete the request.",
+    },
+  });
+};
