@@ -41,13 +41,6 @@
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 6px;
-    transition:
-      scale 0.6s,
-      border-radius 0.6s;
-  }
-  &:hover img {
-    scale: 1.025;
-    border-radius: 42% 42% 6px 6px;
   }
   .caption {
     @include row(10px);
@@ -80,7 +73,7 @@
   color: $pine;
   transition:
     color 0.25s,
-    background 0.25s,
+    background-color 0.25s,
     rotate 0.35s;
   .icon {
     width: 20px;
@@ -88,8 +81,10 @@
   &:hover {
     background: $pine;
     color: $paper;
-    rotate: 90deg;
   }
+}
+.dismiss:hover {
+  rotate: 90deg;
 }
 .status,
 .empty {
@@ -111,7 +106,6 @@ dialog {
   overscroll-behavior: contain;
   &::backdrop {
     background: #18291fcc;
-    backdrop-filter: blur(4px);
   }
   .sheet {
     position: relative;
@@ -127,6 +121,9 @@ dialog {
   width: min(850px, 92%);
   max-height: 92dvh;
   animation: arrive 0.35s;
+  &::backdrop {
+    backdrop-filter: blur(4px);
+  }
   .sheet {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -153,7 +150,7 @@ dialog {
   height: 100dvh;
   max-height: 100dvh;
   margin: 0 0 0 auto;
-  animation: slide 0.35s ease-out;
+  animation: drawer-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
   .sheet {
     padding: 70px 28px 30px;
     min-height: 100%;
@@ -255,9 +252,10 @@ dialog {
     width: 100%;
   }
 }
-@keyframes slide {
+@keyframes drawer-in {
   from {
-    translate: 100% 0;
+    transform: translateX(24px);
+    opacity: 0;
   }
 }
 @include tablet {

@@ -1,8 +1,14 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useAppSelector } from "./app/hooks";
 import { Daisy, Icon } from "./components/Illustrations";
 import { Hero, Studio } from "./components/Studio";
-import Collection from "./components/Collection";
+import Collection, { type ShopProps } from "./components/Collection";
 import ShopDialog, { type Panel } from "./components/ShopDialog";
 import { useGetProductsQuery } from "./services/shopApi";
 
@@ -22,6 +28,20 @@ function Logo() {
   );
 }
 
+const Storefront = memo(function Storefront({
+  query,
+  open,
+  paused,
+}: ShopProps & { paused: boolean }) {
+  return (
+    <>
+      <Hero paused={paused} products={query.data?.products ?? []} open={open} />
+      <Collection query={query} open={open} />
+      <Studio />
+    </>
+  );
+});
+
 export default function App() {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [menu, setMenu] = useState(false);
@@ -31,7 +51,6 @@ export default function App() {
     cart.items.reduce((sum, line) => sum + line.quantity, 0),
   );
   const query = useGetProductsQuery({ page: 1, pageSize: 50 });
-  const products = query.data?.products ?? [];
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -51,10 +70,10 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  function open(next: Panel) {
+  const open = useCallback((next: Panel) => {
     setMenu(false);
     setPanel(next);
-  }
+  }, []);
 
   return (
     <div className="site" id="top" data-paused={paused || reduced}>
@@ -115,9 +134,7 @@ export default function App() {
         </div>
       </header>
       <main id="main" onClick={() => setMenu(false)}>
-        <Hero paused={paused || reduced} products={products} open={open} />
-        <Collection query={query} open={open} />
-        <Studio />
+        <Storefront paused={paused || reduced} query={query} open={open} />
       </main>
       <footer>
         <div className="wrap">

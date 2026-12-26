@@ -46,9 +46,10 @@ export function AddButton({
   compact?: boolean;
 }) {
   const dispatch = useAppDispatch();
-  const items = useAppSelector((state) => state.cart.items);
-  const line = items.find((item) => item.id === product.id);
-  const full = line ? line.quantity >= 99 : items.length >= 100;
+  const full = useAppSelector(({ cart }) => {
+    const line = cart.items.find((item) => item.id === product.id);
+    return line ? line.quantity >= 99 : cart.items.length >= 100;
+  });
   const label = full
     ? "Basket limit reached"
     : "Add " + product.name + " to basket";
