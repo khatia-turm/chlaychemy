@@ -3,6 +3,7 @@ export type Product = {
   name: string;
   description: string;
   priceCents: number;
+  stock: number;
   imageUrl: string | null;
 };
 
@@ -23,6 +24,7 @@ export type CreateOrderRequest = {
 
 export type Order = {
   id: string;
+  status: "confirmed" | "fulfilled" | "cancelled";
   createdAt: string;
   currency: "USD";
   subtotalCents: number;

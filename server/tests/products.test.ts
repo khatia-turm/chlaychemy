@@ -62,6 +62,7 @@ describe("GET /api/products", () => {
       name: "Ceramic 1",
       description: "Handmade ceramic product 1",
       priceCents: 100,
+      stock: 12,
       imageUrl: "/images/products/ceramic-1.png",
     });
   });
@@ -138,7 +139,7 @@ describe("GET /api/products", () => {
 
   it("preserves a zero price, empty description, and null image", async () => {
     db.exec(
-      "UPDATE products SET price_cents = 0, description = '', image_url = NULL WHERE id = 1",
+      "UPDATE products SET price_cents = 0, stock = 0, description = '', image_url = NULL WHERE id = 1",
     );
 
     const response = await request(app)
@@ -150,6 +151,7 @@ describe("GET /api/products", () => {
       name: "Ceramic 1",
       description: "",
       priceCents: 0,
+      stock: 0,
       imageUrl: null,
     });
   });

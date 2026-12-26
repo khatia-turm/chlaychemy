@@ -10,6 +10,7 @@ import { Daisy, Icon } from "./components/Illustrations";
 import { Hero, Studio } from "./components/Studio";
 import Collection, { type ShopProps } from "./components/Collection";
 import ShopDialog, { type Panel } from "./components/ShopDialog";
+import OrderConfirmation from "./components/OrderConfirmation";
 import { useGetProductsQuery } from "./services/shopApi";
 
 const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,7 +43,29 @@ const Storefront = memo(function Storefront({
   );
 });
 
+function subscribeToRoute(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function receiptId() {
+  return /^#\/orders\/([0-9a-f-]+)$/i.exec(window.location.hash)?.[1];
+}
+
 export default function App() {
+  const id = useSyncExternalStore(subscribeToRoute, receiptId);
+  if (!id) return <Shop />;
+  return (
+    <div className="site receipt-page">
+      <header>
+        <Logo />
+      </header>
+      <OrderConfirmation key={id} id={id} />
+    </div>
+  );
+}
+
+function Shop() {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -50,7 +73,10 @@ export default function App() {
   const count = useAppSelector(({ cart }) =>
     cart.items.reduce((sum, line) => sum + line.quantity, 0),
   );
-  const query = useGetProductsQuery({ page: 1, pageSize: 50 });
+  const query = useGetProductsQuery(
+    { page: 1, pageSize: 50 },
+    { refetchOnFocus: true },
+  );
 
   useEffect(() => {
     const observer = new IntersectionObserver(

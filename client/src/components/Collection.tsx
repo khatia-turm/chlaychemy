@@ -17,6 +17,14 @@ export type ShopProps = {
   open: (panel: Panel) => void;
 };
 
+export function Availability({ stock }: { stock: number }) {
+  return (
+    <span className="availability">
+      {stock === 0 ? "Sold out" : stock + " available"}
+    </span>
+  );
+}
+
 export function ProductImage({ product }: { product: Product }) {
   const [failed, setFailed] = useState(false);
   return product.imageUrl && !failed ? (
@@ -48,23 +56,29 @@ export function AddButton({
   const dispatch = useAppDispatch();
   const full = useAppSelector(({ cart }) => {
     const line = cart.items.find((item) => item.id === product.id);
-    return line ? line.quantity >= 99 : cart.items.length >= 100;
+    return line
+      ? line.quantity >= Math.min(line.stock, product.stock, 99)
+      : cart.items.length >= 100;
   });
-  const label = full
-    ? "Basket limit reached"
-    : "Add " + product.name + " to basket";
+  const soldOut = product.stock === 0;
+  const label = soldOut
+    ? product.name + " sold out"
+    : full
+      ? "Basket limit reached"
+      : "Add " + product.name + " to basket";
   return (
     <button
       className={compact ? "quick-add" : "cta"}
       aria-label={label}
       title={label}
-      disabled={full}
+      disabled={full || soldOut}
       onClick={() => {
         dispatch(addItem(product));
         open("basket");
       }}
     >
-      {!compact && (full ? label : "Add to basket")} <Icon name="plus" />
+      {!compact && (soldOut ? "Sold out" : full ? label : "Add to basket")}{" "}
+      {!soldOut && <Icon name="plus" />}
     </button>
   );
 }
@@ -130,8 +144,11 @@ export default function Collection({ query, open }: ShopProps) {
                 <span className="caption">
                   {product.name} <small>{money(product.priceCents)}</small>
                 </span>
+                <Availability stock={product.stock} />
               </button>
-              <AddButton compact product={product} open={open} />
+              {product.stock > 0 && (
+                <AddButton compact product={product} open={open} />
+              )}
             </article>
           ))}
         </div>

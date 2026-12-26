@@ -9,7 +9,21 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
 
   if (error instanceof HttpError) {
     res.status(error.status).json({
-      error: { code: error.code, message: error.message },
+      error: { code: error.code, message: error.message, ...error.details },
+    });
+    return;
+  }
+
+  if (
+    error instanceof Error &&
+    "code" in error &&
+    error.code === "SQLITE_BUSY"
+  ) {
+    res.status(503).json({
+      error: {
+        code: "DATABASE_BUSY",
+        message: "The shop is busy. Please try again shortly.",
+      },
     });
     return;
   }

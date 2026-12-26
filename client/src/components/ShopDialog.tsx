@@ -5,6 +5,7 @@ import type { Product } from "../types/shop";
 import Basket from "./Basket";
 import {
   AddButton,
+  Availability,
   CatalogStatus,
   ProductImage,
   type ShopProps,
@@ -43,7 +44,10 @@ function Search({ query, open }: ShopProps) {
           {matches.map((item) => (
             <button key={item.id} className="result" onClick={() => open(item)}>
               <ProductImage product={item} />
-              {item.name}
+              <span>
+                {item.name}
+                <Availability stock={item.stock} />
+              </span>
               <span>{money(item.priceCents)}</span>
             </button>
           ))}
@@ -75,10 +79,14 @@ export default function ShopDialog({
     );
     target?.focus({ preventScroll: true });
   }, [panel, data]);
-  const detail = typeof panel === "object";
+  const products: Product[] = query.data?.products ?? [];
+  const active =
+    typeof panel === "object"
+      ? (products.find((product) => product.id === panel.id) ?? panel)
+      : panel;
   return (
     <dialog
-      className={detail ? "detail" : "drawer"}
+      className={typeof active === "object" ? "detail" : "drawer"}
       ref={ref}
       aria-labelledby="dialog-title"
       onCancel={(event) => {
@@ -98,19 +106,20 @@ export default function ShopDialog({
         >
           <Icon name="close" />
         </button>
-        {panel === "basket" ? (
+        {active === "basket" ? (
           <Basket close={close} checkout={checkout} />
-        ) : panel === "search" ? (
+        ) : active === "search" ? (
           <Search query={query} open={open} />
         ) : (
           <>
-            <ProductImage key={panel.id} product={panel} />
+            <ProductImage key={active.id} product={active} />
             <div className="description">
               <span className="kicker">Claychemy ceramics</span>
-              <h2 id="dialog-title">{panel.name}</h2>
-              <strong>{money(panel.priceCents)}</strong>
-              <p>{panel.description}</p>
-              <AddButton product={panel} open={open} />
+              <h2 id="dialog-title">{active.name}</h2>
+              <strong>{money(active.priceCents)}</strong>
+              <Availability stock={active.stock} />
+              <p>{active.description}</p>
+              <AddButton product={active} open={open} />
             </div>
           </>
         )}

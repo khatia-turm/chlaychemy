@@ -1,5 +1,4 @@
-import { config } from "../config.js";
-import { openDatabase } from "./connection.js";
+import type Database from "better-sqlite3";
 
 const products = [
   {
@@ -148,9 +147,7 @@ const products = [
   },
 ];
 
-const db = openDatabase(config.databasePath);
-
-try {
+export function seedCatalog(db: Database.Database) {
   const insertProduct = db.prepare(`
     INSERT INTO products (id, name, description, price_cents, image_url)
     VALUES (@id, @name, @description, @priceCents, @imageUrl)
@@ -176,12 +173,5 @@ try {
     return { inserted, imagesAssigned };
   });
 
-  const { inserted, imagesAssigned } = seedProducts();
-
-  console.log(
-    `Seed complete: ${inserted} products added, ${products.length - inserted} already present.`,
-  );
-  console.log(`Images assigned to ${imagesAssigned} existing products.`);
-} finally {
-  db.close();
+  return seedProducts();
 }

@@ -6,6 +6,7 @@ type Product = {
   name: string;
   description: string;
   priceCents: number;
+  stock: number;
   imageUrl: string | null;
 };
 
@@ -25,7 +26,7 @@ export function listProducts(db: Database.Database, query: ProductQuery) {
     const products = db
       .prepare<[number, number], Product>(
         `
-        SELECT id, name, description,
+        SELECT id, name, description, stock,
                price_cents AS priceCents, image_url AS imageUrl
         FROM products
         ORDER BY id ASC

@@ -1,65 +1,14 @@
 import { useAppDispatch, useAppSelector } from "../app/hooks";
-import {
-  clearCart,
-  removeItem,
-  updateQuantity,
-} from "../features/cart/cartSlice";
+import { removeItem, updateQuantity } from "../features/cart/cartSlice";
 import {
   selectSubtotalCents,
   selectTotalCents,
 } from "../features/cart/cartSelectors";
 import { money } from "../lib/collection";
-import type { useCreateOrderMutation } from "../services/shopApi";
-import type { Order } from "../types/shop";
-import { ProductImage } from "./Collection";
+import { shopApi, type useCreateOrderMutation } from "../services/shopApi";
+import Totals from "./Totals";
+import { Availability, ProductImage } from "./Collection";
 import { Daisy, Icon } from "./Illustrations";
-
-function Totals({
-  subtotalCents,
-  totalCents,
-}: Pick<Order, "subtotalCents" | "totalCents">) {
-  return (
-    <div className="totals" aria-live="polite">
-      <p className="subtotal">
-        Subtotal <span>{money(subtotalCents)}</span>
-      </p>
-      <p className="total">
-        Total <strong>{money(totalCents)}</strong>
-      </p>
-    </div>
-  );
-}
-
-function Confirmation({ order, close }: { order: Order; close: () => void }) {
-  return (
-    <>
-      <h2 id="dialog-title">
-        Order <em>confirmed.</em>
-      </h2>
-      <p className="hint">
-        Order ID <span className="order-id">{order.id}</span>
-      </p>
-      {order.items.map((item) => (
-        <div className="line" key={item.productId}>
-          <div>
-            <h3>{item.productName}</h3>
-            <small>
-              {item.quantity} × {money(item.unitPriceCents)}
-            </small>
-          </div>
-          <strong>{money(item.lineTotalCents)}</strong>
-        </div>
-      ))}
-      <Totals
-        subtotalCents={order.subtotalCents}
-        totalCents={order.totalCents}
-      />
-      <button className="cta" onClick={close}>
-        Keep browsing <Icon name="arrow" />
-      </button>
-    </>
-  );
-}
 
 type Checkout = ReturnType<typeof useCreateOrderMutation>;
 
@@ -85,28 +34,40 @@ export default function Basket({
   close: () => void;
   checkout: Checkout;
 }) {
-  const items = useAppSelector((state) => state.cart.items);
+  const { items, lastOrderId } = useAppSelector((state) => state.cart);
   const subtotalCents = useAppSelector(selectSubtotalCents);
   const totalCents = useAppSelector(selectTotalCents);
   const dispatch = useAppDispatch();
   const [createOrder, { isLoading, error, data, reset }] = checkout;
   const failure = checkoutError(error);
   const validTotal = Number.isSafeInteger(totalCents);
+  const overStock = items.some((item) => item.quantity > item.stock);
 
   function changeQuantity(id: number, quantity: number) {
-    if (failure?.code === "ORDER_TOTAL_OUT_OF_RANGE") reset();
+    if (
+      failure?.code === "ORDER_TOTAL_OUT_OF_RANGE" ||
+      failure?.code === "INSUFFICIENT_STOCK"
+    )
+      reset();
     dispatch(updateQuantity({ id, quantity }));
   }
 
   async function placeOrder() {
-    if (isLoading || !items.length || !validTotal) return;
+    if (isLoading || !items.length || !validTotal || overStock) return;
     const result = await createOrder({
       items: items.map(({ id, quantity }) => ({ productId: id, quantity })),
     });
-    if (result.data) dispatch(clearCart());
+    if (!result.data) return;
+    const id = result.data.order.id;
+    dispatch(
+      shopApi.util.upsertQueryEntries([
+        { endpointName: "getOrder", arg: id, value: result.data },
+      ]),
+    );
+    window.location.hash = "/orders/" + id;
   }
 
-  if (data) return <Confirmation order={data.order} close={close} />;
+  if (data) return <h2 id="dialog-title">Opening receipt…</h2>;
 
   return (
     <>
@@ -130,21 +91,31 @@ export default function Basket({
                 <ProductImage product={item} />
                 <div>
                   <h3>{item.name}</h3>
+                  <Availability stock={item.stock} />
                   {failure?.code === "PRODUCT_NOT_FOUND" && (
                     <small>Product {item.id}</small>
                   )}
                   <div className="quantity">
                     <button
                       aria-label={"Decrease " + item.name}
-                      disabled={isLoading || item.quantity <= 1}
-                      onClick={() => changeQuantity(item.id, item.quantity - 1)}
+                      disabled={
+                        isLoading || item.quantity <= 1 || item.stock === 0
+                      }
+                      onClick={() =>
+                        changeQuantity(
+                          item.id,
+                          Math.min(item.stock, item.quantity - 1),
+                        )
+                      }
                     >
                       <Icon name="minus" />
                     </button>
                     <span>{item.quantity}</span>
                     <button
                       aria-label={"Increase " + item.name}
-                      disabled={isLoading || item.quantity >= 99}
+                      disabled={
+                        isLoading || item.quantity >= Math.min(99, item.stock)
+                      }
                       onClick={() => changeQuantity(item.id, item.quantity + 1)}
                     >
                       <Icon name="plus" />
@@ -179,10 +150,19 @@ export default function Basket({
             Final prices are checked when you place your order. No payment is
             taken.
           </p>
-          {failure && <p role="alert">{failure.message}</p>}
+          {failure ? (
+            <p role="alert">{failure.message}</p>
+          ) : (
+            overStock && (
+              <p role="alert">
+                Stock has changed. Reduce the quantity or remove sold-out
+                pieces.
+              </p>
+            )
+          )}
           <button
             className="cta"
-            disabled={isLoading || !validTotal}
+            disabled={isLoading || !validTotal || overStock}
             onClick={placeOrder}
           >
             {isLoading ? "Placing order…" : "Place order"} <Icon name="arrow" />
@@ -195,6 +175,11 @@ export default function Basket({
             Keep browsing
           </button>
         </>
+      )}
+      {lastOrderId && !isLoading && (
+        <a className="underlink keep-browsing" href={"#/orders/" + lastOrderId}>
+          View last order
+        </a>
       )}
     </>
   );

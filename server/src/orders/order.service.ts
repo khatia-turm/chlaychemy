@@ -5,6 +5,7 @@ import type { CreateOrderRequest } from "./order.schema.js";
 
 type Order = {
   id: string;
+  status: "confirmed" | "fulfilled" | "cancelled";
   currency: "USD";
   subtotalCents: number;
   totalCents: number;
@@ -30,14 +31,80 @@ function checkedCents(amount: number) {
   return amount;
 }
 
+function readOrder(db: Database.Database, id: string) {
+  const order = db
+    .prepare<[string], Order>(
+      `
+    SELECT id, status, currency, subtotal_cents AS subtotalCents,
+           total_cents AS totalCents, created_at AS createdAt
+    FROM orders WHERE id = ?
+  `,
+    )
+    .get(id);
+  if (!order) throw new HttpError(404, "ORDER_NOT_FOUND", "Order not found.");
+
+  const items = db
+    .prepare<[string], OrderItem>(
+      `
+    SELECT product_id AS productId, product_name AS productName,
+           unit_price_cents AS unitPriceCents, quantity, line_total_cents AS lineTotalCents
+    FROM order_items WHERE order_id = ? ORDER BY product_id
+  `,
+    )
+    .all(id);
+  return { ...order, items };
+}
+
+export function getOrder(db: Database.Database, id: string) {
+  return db.transaction(() => readOrder(db, id))();
+}
+
+export function finishOrder(
+  db: Database.Database,
+  id: string,
+  status: "fulfilled" | "cancelled",
+) {
+  return db
+    .transaction(() => {
+      const order = readOrder(db, id);
+      if (order.status !== "confirmed") {
+        throw new HttpError(
+          409,
+          "ORDER_ALREADY_CLOSED",
+          `This order is already ${order.status}.`,
+        );
+      }
+      db.prepare("UPDATE orders SET status = ? WHERE id = ?").run(status, id);
+      if (status === "cancelled") {
+        const restore = db.prepare(
+          "UPDATE products SET stock = stock + ? WHERE id = ?",
+        );
+        for (const item of order.items) {
+          if (restore.run(item.quantity, item.productId).changes !== 1) {
+            throw new Error("Could not restore stock");
+          }
+        }
+      }
+      return { ...order, status };
+    })
+    .immediate();
+}
+
 export function createOrder(
   db: Database.Database,
   { items }: CreateOrderRequest,
 ) {
   const saveOrder = db.transaction(() => {
-    const findProduct = db.prepare<[number], ProductSnapshot>(`
-      SELECT id AS productId, name AS productName, price_cents AS unitPriceCents
+    const findProduct = db.prepare<
+      [number],
+      ProductSnapshot & { stock: number }
+    >(`
+      SELECT id AS productId, name AS productName, price_cents AS unitPriceCents, stock
       FROM products WHERE id = ?
+    `);
+    const deduct = db.prepare(`
+      UPDATE products SET stock = stock - @quantity
+      WHERE id = @productId AND stock >= @quantity
     `);
 
     let subtotalCents = 0;
@@ -50,9 +117,25 @@ export function createOrder(
           `Product ${productId} is no longer available. Remove it from your basket.`,
         );
       }
+      if (deduct.run({ productId, quantity }).changes !== 1) {
+        throw new HttpError(
+          409,
+          "INSUFFICIENT_STOCK",
+          product.stock === 0
+            ? `${product.productName} is sold out. Remove it from your basket.`
+            : `Only ${product.stock} left for ${product.productName}. Please reduce the quantity.`,
+          { productId, available: product.stock },
+        );
+      }
       const lineTotalCents = checkedCents(product.unitPriceCents * quantity);
       subtotalCents = checkedCents(subtotalCents + lineTotalCents);
-      return { ...product, quantity, lineTotalCents };
+      return {
+        productId,
+        productName: product.productName,
+        unitPriceCents: product.unitPriceCents,
+        quantity,
+        lineTotalCents,
+      };
     });
 
     const id = randomUUID();
@@ -74,30 +157,13 @@ export function createOrder(
       insertItem.run({ orderId: id, ...line });
     }
 
-    const order = db
-      .prepare<[string], Order>(
-        `
-      SELECT id, currency, subtotal_cents AS subtotalCents,
-             total_cents AS totalCents, created_at AS createdAt
-      FROM orders WHERE id = ?
-    `,
-      )
-      .get(id);
-    const savedItems = db
-      .prepare<[string], OrderItem>(
-        `
-      SELECT product_id AS productId, product_name AS productName,
-             unit_price_cents AS unitPriceCents, quantity, line_total_cents AS lineTotalCents
-      FROM order_items WHERE order_id = ? ORDER BY product_id
-    `,
-      )
-      .all(id);
-
-    if (!order || savedItems.length !== lines.length) {
+    const order = readOrder(db, id);
+    if (order.items.length !== lines.length) {
       throw new Error("Incomplete order write");
     }
-    return { ...order, items: savedItems };
+    return order;
   });
 
+  // Acquire SQLite's write lock before reading prices or competing for stock.
   return saveOrder.immediate();
 }
