@@ -1,0 +1,60 @@
+@use "theme" as *;
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@include tablet {
+  .pieces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@include phone {
+  .collection .collection-heading {
+    margin-bottom: 26px;
+    gap: 18px;
+  }
+  .filters {
+    gap: 4px 16px;
+    button {
+      font-size: 13px;
+      padding: 6px 0;
+    }
+  }
+  .pieces {
+    gap: 28px 14px;
+  }
+  .preview .caption {
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .quick-add {
+    width: 36px;
+    height: 36px;
+    top: 6px;
+    right: 6px;
+  }
+  .detail {
+    .sheet {
+      grid-template-columns: 1fr;
+      > img {
+        height: min(40dvh, 390px);
+      }
+    }
+    .description {
+      padding: 24px;
+      gap: 14px;
+    }
+  }
+  .drawer {
+    .sheet {
+      padding-inline: 20px;
+    }
+    .line {
+      gap: 10px;
+    }
+  }
+}

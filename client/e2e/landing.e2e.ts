@@ -12,7 +12,11 @@ test("shop a featured piece, adjust the basket and remove it", async ({
   await dialog.getByRole("button", { name: "Increase Moss Mug" }).click();
   await expect(dialog.locator(".subtotal")).toContainText("$48.00");
   await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Open basket, 2 items" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Search ceramics" }).click();
+  await expect(dialog.getByRole("searchbox")).toBeFocused();
   await dialog.getByRole("searchbox").fill("bud vase");
   await dialog.getByRole("button", { name: /Clay Bud Vase/ }).click();
   await dialog
@@ -35,8 +39,13 @@ test("browse, filter and explore the studio with motion off", async ({
 }, info) => {
   await page.goto("/");
   if (info.project.name === "mobile") {
+    await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("link", { name: "Shop ceramics" }).click();
+    await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   } else {
     await page.getByRole("button", { name: "Pause motion" }).click();
     await page.getByRole("link", { name: "Shop the collection" }).click();

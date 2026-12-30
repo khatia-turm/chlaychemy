@@ -1,0 +1,72 @@
+@use "theme" as *;
+
+.announcement {
+  @include row;
+  justify-content: center;
+  position: relative;
+  background: $pine;
+  color: $paper;
+  height: 36px;
+  a {
+    @include row(15px);
+    font-size: 12px;
+    letter-spacing: 0.035em;
+  }
+  .daisy {
+    width: 15px;
+    color: #f0e4ba;
+  }
+  button {
+    @include circle(36px);
+    position: absolute;
+    right: 3%;
+    .icon {
+      width: 16px;
+    }
+  }
+}
+.header {
+  @include row;
+  height: clamp(84px, 7vw, 108px);
+  justify-content: space-between;
+  position: relative;
+  z-index: 5;
+  nav {
+    @include row(clamp(22px, 3vw, 55px));
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    a {
+      font-size: 14px;
+      position: relative;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 -4px;
+        height: 1px;
+        background: $herb;
+        scale: 0 1;
+        transition: scale 0.25s;
+      }
+      &:hover::before {
+        scale: 1;
+      }
+    }
+  }
+}
+.tools {
+  @include row(22px);
+  button {
+    @include row(5px);
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .icon {
+    width: 22px;
+    margin-right: 4px;
+  }
+  .menu {
+    display: none;
+  }
+}

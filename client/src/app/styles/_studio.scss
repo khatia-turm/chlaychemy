@@ -1,0 +1,122 @@
+@use "theme" as *;
+
+.studio {
+  padding-block: 7vw;
+  background: #e4e8d9;
+  .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 8%;
+  }
+  figure {
+    background: $paper;
+    padding: 12px 12px 7px;
+    rotate: -2.5deg;
+    box-shadow: 0 7px 24px #273d2917;
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 38%;
+      width: 24%;
+      height: 32px;
+      background: #d0bddebc;
+      rotate: 6deg;
+    }
+    img {
+      width: 100%;
+      aspect-ratio: 1.25;
+      object-fit: cover;
+    }
+    figcaption {
+      font: 28px/1.7 $script;
+      text-align: center;
+    }
+  }
+  h2 {
+    margin: 16px 0 26px;
+  }
+  .stage-copy {
+    max-width: 440px;
+    margin: 24px 0;
+    min-height: 7.5em;
+    animation: arrive 0.45s;
+    color: $muted;
+  }
+}
+.stages,
+.filters {
+  @include row(20px);
+  flex-wrap: wrap;
+  button {
+    font-size: 14px;
+    padding: 9px 0;
+    color: $muted;
+    border-bottom: 1px solid transparent;
+    &[aria-pressed="true"],
+    &:hover {
+      color: $pine;
+      border-color: currentColor;
+    }
+  }
+}
+.notes {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  padding-block: 8vw;
+  h2 {
+    margin-top: 12px;
+  }
+  details {
+    border-block-start: 1px solid $line;
+    &:last-child {
+      border-block-end: 1px solid $line;
+    }
+  }
+  summary {
+    @include row(24px);
+    font: 500 clamp(24px, 2.1vw, 32px)/1.1 $display;
+    list-style: none;
+    padding: 24px 0;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    .icon {
+      margin-left: auto;
+      transition: rotate 0.3s;
+    }
+    small {
+      font:
+        12px "DM Sans",
+        sans-serif;
+    }
+  }
+  details[open] {
+    p {
+      animation: arrive 0.35s;
+      padding: 0 50px 25px 38px;
+      color: $muted;
+    }
+    .icon {
+      rotate: 45deg;
+    }
+  }
+}
+footer {
+  padding-block: 45px;
+  background: $pine;
+  color: $paper;
+  .wrap {
+    @include row(24px);
+    justify-content: space-between;
+  }
+  p {
+    font: 26px $script;
+  }
+  a:last-child {
+    @include row(9px);
+    font-size: 14px;
+  }
+}

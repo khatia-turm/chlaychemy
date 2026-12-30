@@ -1,0 +1,62 @@
+@use "theme" as *;
+
+.receipt-page {
+  min-height: 100dvh;
+  padding: 28px 0 56px;
+  background: #eeeadd;
+  header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+}
+.receipt {
+  margin: auto;
+  width: min(92%, 580px);
+  padding: clamp(24px, 5vw, 46px);
+  border-radius: 8px;
+  background: $paper;
+  box-shadow: 0 8px 30px rgba($pine, 0.06);
+  > .daisy {
+    width: 48px;
+    margin: 0 auto 14px;
+    color: #b29cbc;
+  }
+  h1 {
+    font-size: clamp(38px, 7vw, 56px);
+    text-align: center;
+  }
+  .order-id {
+    font-size: 14px;
+    text-align: center;
+    color: $muted;
+    margin: 14px 0 24px;
+    span {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+  }
+  ul {
+    padding: 0;
+    border-top: 1px solid $line;
+  }
+  li {
+    @include row(12px);
+    justify-content: space-between;
+    padding-block: 14px;
+    border-bottom: 1px solid $line;
+    h2 {
+      font-size: 26px;
+      margin-bottom: 4px;
+    }
+  }
+  .order-actions {
+    @include row(12px);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 20px;
+    font-size: 14px;
+    p {
+      width: 100%;
+    }
+  }
+}

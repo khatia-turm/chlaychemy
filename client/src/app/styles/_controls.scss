@@ -1,0 +1,78 @@
+@use "theme" as *;
+
+.skip {
+  position: fixed;
+  top: -10rem;
+  z-index: 12;
+  padding: 12px;
+  background: $paper;
+  &:focus {
+    top: 0;
+  }
+}
+.logo {
+  display: inline-flex;
+  align-items: start;
+  font: italic 500 clamp(41px, 3.7vw, 61px)/1 $display;
+  letter-spacing: -0.07em;
+  .daisy {
+    width: 0.43em;
+    margin: 0.09em 0 0 0.08em;
+    color: $herb;
+    transition: rotate 0.5s;
+  }
+  &:hover .daisy {
+    rotate: 90deg;
+  }
+}
+.cta,
+.underlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  font-weight: 500;
+  .icon {
+    width: 21px;
+    transition: translate 0.25s;
+  }
+  &:hover .icon {
+    translate: 5px 0;
+  }
+}
+.cta {
+  color: $paper;
+  background: $pine;
+  border-radius: 40px;
+  padding: 16px 28px;
+  justify-content: center;
+  transition:
+    background 0.25s,
+    translate 0.25s;
+  &:hover {
+    background: #516645;
+    translate: 0 -3px;
+  }
+}
+.underlink {
+  padding: 6px 0;
+  border-bottom: 1px solid;
+}
+.kicker {
+  @include row(12px);
+  color: #596d44;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+  font-size: 11px;
+  font-weight: 600;
+}
+@include tablet {
+  .wrap {
+    width: 91%;
+  }
+}
+@include phone {
+  .wrap {
+    width: 89%;
+  }
+}

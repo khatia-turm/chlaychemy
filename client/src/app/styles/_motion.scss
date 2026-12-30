@@ -1,0 +1,65 @@
+@use "theme" as *;
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes breathe {
+  50% {
+    scale: 1.2;
+    opacity: 0.6;
+  }
+}
+@keyframes sway {
+  50% {
+    rotate: 4deg;
+  }
+}
+@keyframes pan {
+  to {
+    transform: translateX(-50%);
+  }
+}
+[data-reveal] {
+  transition:
+    opacity 0.75s,
+    translate 0.75s;
+  &:not(.arrived):not(:focus-within) {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+[data-paused="true"] {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .arch img,
+  .posy {
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

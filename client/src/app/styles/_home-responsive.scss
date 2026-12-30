@@ -1,0 +1,145 @@
+@use "theme" as *;
+
+@include tablet {
+  .bee {
+    right: 3%;
+    width: 22%;
+  }
+  .header nav {
+    gap: 18px;
+  }
+  .tools {
+    gap: 12px;
+    button span {
+      display: none;
+    }
+  }
+  .intro {
+    padding: 0;
+    .cta {
+      margin-top: 20px;
+    }
+  }
+  .window {
+    aspect-ratio: 1 / 1.18;
+  }
+  .studio .wrap {
+    gap: 6%;
+  }
+  .stages {
+    gap: 12px;
+  }
+  .notes {
+    grid-template-columns: 1fr 1.7fr;
+  }
+}
+@include phone {
+  .bee {
+    width: 15%;
+    right: -2%;
+    bottom: -3%;
+  }
+  .announcement {
+    a {
+      font-size: 10px;
+      gap: 8px;
+    }
+    button {
+      right: 1%;
+    }
+    .daisy {
+      width: 12px;
+    }
+  }
+  .header {
+    height: 74px;
+    nav {
+      display: none;
+      left: -6.2%;
+      top: 100%;
+      translate: none;
+      width: 112.4%;
+      padding: 24px;
+      background: $paper;
+      border-block: 1px solid $line;
+      &.open {
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        padding: 4px;
+        font-size: 17px;
+      }
+    }
+    .menu {
+      display: flex;
+    }
+    .tools .icon {
+      margin: 0;
+      width: 21px;
+    }
+    .logo {
+      font-size: 37px;
+    }
+  }
+  .hero-inner {
+    grid-template-columns: 1fr;
+    padding: 35px 0 45px;
+    gap: 45px;
+  }
+  .intro {
+    text-align: center;
+    .kicker {
+      justify-content: center;
+      font-size: 10px;
+    }
+    h1 {
+      font-size: min(14.4vw, 86px);
+      margin-block: 0.25em 0.38em;
+    }
+    .intro-body {
+      margin: auto;
+      max-width: 355px;
+      font-size: 15px;
+    }
+    .cta {
+      margin-top: 24px;
+      padding: 14px 24px;
+    }
+  }
+  .window {
+    width: min(90%, 430px);
+    aspect-ratio: 1 / 1.08;
+  }
+  .ribbon span {
+    gap: 26px;
+    padding: 12px 0 12px 26px;
+  }
+  .studio,
+  .notes {
+    padding-block: 60px;
+  }
+  .studio .wrap,
+  .notes {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .studio figure {
+    width: 95%;
+    margin: auto;
+  }
+  .stages button {
+    font-size: 13px;
+  }
+  .notes summary {
+    gap: 12px;
+  }
+  .notes details[open] p {
+    padding-inline: 25px 12px;
+  }
+  footer .wrap {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+}

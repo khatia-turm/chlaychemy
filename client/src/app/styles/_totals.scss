@@ -1,0 +1,28 @@
+@use "theme" as *;
+
+.drawer,
+.receipt {
+  .totals {
+    width: 100%;
+    margin-block: 20px;
+    p {
+      @include row(10px);
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .subtotal {
+      color: $muted;
+    }
+    .total {
+      margin-top: 6px;
+      font-size: 22px;
+    }
+  }
+  [role="alert"] {
+    margin-block: 16px;
+    color: #8a3825;
+  }
+  .cta {
+    width: 100%;
+  }
+}

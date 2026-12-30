@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
-import cartReducer from "../features/cart/cartSlice";
-import { shopApi } from "../services/shopApi";
+import { cartReducer } from "@/entities/cart";
+import { shopApi } from "@/shared/api";
 
 export const store = configureStore({
   reducer: { cart: cartReducer, [shopApi.reducerPath]: shopApi.reducer },
@@ -10,6 +10,3 @@ export const store = configureStore({
 });
 
 setupListeners(store.dispatch);
-
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
