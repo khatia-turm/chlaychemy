@@ -11,7 +11,8 @@ import { createApp } from "../src/app.js";
 import { openDatabase } from "../src/db/connection.js";
 import { runMigrations } from "../src/db/migrations.js";
 import { seedCatalog } from "../src/db/seed.js";
-import { finishOrder } from "../src/orders/order.service.js";
+import type { OrderService } from "../src/modules/orders/order.types.js";
+import { createServices } from "../src/services.js";
 
 const migrations = fileURLToPath(new URL("../migrations/", import.meta.url));
 const mug = { productId: 1, quantity: 2 };
@@ -21,6 +22,7 @@ const cart = { items: [vase, mug] };
 describe("POST /api/orders", () => {
   let db: Database.Database;
   let app: ReturnType<typeof createApp>;
+  let orderService: OrderService;
 
   function setup(path: string) {
     db = openDatabase(path);
@@ -30,6 +32,7 @@ describe("POST /api/orders", () => {
       VALUES (1, 'Moss Mug', 2400), (3, 'Clay Bud Vase', 1800)
     `);
     app = createApp(db);
+    orderService = createServices(db).orders;
   }
 
   beforeEach(() => setup(":memory:"));
@@ -271,7 +274,9 @@ describe("POST /api/orders", () => {
     await request(app)
       .post(path + "/cancel")
       .expect(409);
-    expect(() => finishOrder(db, order.id, "fulfilled")).toThrow(/cancelled/);
+    expect(() => orderService.finishOrder(order.id, "fulfilled")).toThrow(
+      /cancelled/,
+    );
     await request(app)
       .get(path)
       .expect(200, { order: { ...order, status: "cancelled" } });
@@ -282,7 +287,7 @@ describe("POST /api/orders", () => {
     const {
       body: { order },
     } = await request(app).post("/api/orders").send(cart).expect(201);
-    finishOrder(db, order.id, "fulfilled");
+    orderService.finishOrder(order.id, "fulfilled");
     const path = "/api/orders/" + order.id;
     await request(app)
       .get(path)
@@ -300,7 +305,7 @@ describe("POST /api/orders", () => {
     } = await request(app).post("/api/orders").send(cart).expect(201);
     db.exec(`CREATE TRIGGER no_restock BEFORE UPDATE OF stock ON products
       WHEN old.id = 3 BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
-    expect(() => finishOrder(db, order.id, "cancelled")).toThrow();
+    expect(() => orderService.finishOrder(order.id, "cancelled")).toThrow();
     expect(stock()).toEqual([10, 11]);
     await request(app)
       .get("/api/orders/" + order.id)

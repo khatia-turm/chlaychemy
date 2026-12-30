@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { config } from "../config.js";
-import { openDatabase } from "./connection.js";
-import { runMigrations } from "./migrations.js";
+import { openDatabase } from "../db/connection.js";
+import { runMigrations } from "../db/migrations.js";
 
 const db = openDatabase(config.databasePath);
 

@@ -17,5 +17,3 @@ export const productQuerySchema = z
   .refine(({ page, pageSize }) => Number.isSafeInteger((page - 1) * pageSize), {
     message: "The requested page offset is too large.",
   });
-
-export type ProductQuery = z.infer<typeof productQuerySchema>;

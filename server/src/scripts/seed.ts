@@ -1,6 +1,6 @@
 import { config } from "../config.js";
-import { openDatabase } from "./connection.js";
-import { seedCatalog } from "./seed.js";
+import { openDatabase } from "../db/connection.js";
+import { seedCatalog } from "../db/seed.js";
 
 const db = openDatabase(config.databasePath);
 try {

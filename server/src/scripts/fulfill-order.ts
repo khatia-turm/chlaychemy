@@ -1,6 +1,6 @@
 import { config } from "../config.js";
 import { openDatabase } from "../db/connection.js";
-import { finishOrder } from "./order.service.js";
+import { createServices } from "../services.js";
 
 const id = process.argv[2];
 if (!id) {
@@ -10,7 +10,8 @@ if (!id) {
 
 const db = openDatabase(config.databasePath);
 try {
-  const order = finishOrder(db, id, "fulfilled");
+  const { orders } = createServices(db);
+  const order = orders.finishOrder(id, "fulfilled");
   console.log(`Order ${order.id} is ${order.status}.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

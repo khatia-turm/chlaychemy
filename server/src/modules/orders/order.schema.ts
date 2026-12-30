@@ -16,5 +16,3 @@ export const createOrderSchema = z.strictObject({
       { message: "Each product may appear only once." },
     ),
 });
-
-export type CreateOrderRequest = z.infer<typeof createOrderSchema>;

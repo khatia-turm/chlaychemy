@@ -1,5 +1,15 @@
 import type { ErrorRequestHandler } from "express";
 import { HttpError } from "../errors/http-error.js";
+import { OrderError } from "../modules/orders/order.errors.js";
+import type { OrderErrorCode } from "../modules/orders/order.types.js";
+
+const orderErrorStatus: Record<OrderErrorCode, number> = {
+  ORDER_NOT_FOUND: 404,
+  ORDER_ALREADY_CLOSED: 409,
+  PRODUCT_NOT_FOUND: 422,
+  INSUFFICIENT_STOCK: 409,
+  ORDER_TOTAL_OUT_OF_RANGE: 422,
+};
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
@@ -9,6 +19,13 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
 
   if (error instanceof HttpError) {
     res.status(error.status).json({
+      error: { code: error.code, message: error.message },
+    });
+    return;
+  }
+
+  if (error instanceof OrderError) {
+    res.status(orderErrorStatus[error.code]).json({
       error: { code: error.code, message: error.message, ...error.details },
     });
     return;

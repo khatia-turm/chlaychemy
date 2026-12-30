@@ -1,10 +1,9 @@
-import type Database from "better-sqlite3";
 import { Router } from "express";
-import { HttpError } from "../errors/http-error.js";
+import { HttpError } from "../../errors/http-error.js";
 import { productQuerySchema } from "./product.schema.js";
-import { listProducts } from "./product.service.js";
+import type { ProductService } from "./product.types.js";
 
-export function createProductsRouter(db: Database.Database) {
+export function createProductsRouter(products: ProductService) {
   const router = Router();
 
   router.get("/", (req, res) => {
@@ -18,7 +17,7 @@ export function createProductsRouter(db: Database.Database) {
       );
     }
 
-    res.json(listProducts(db, query.data));
+    res.json(products.listProducts(query.data));
   });
 
   return router;

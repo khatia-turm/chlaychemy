@@ -1,19 +1,18 @@
-import type Database from "better-sqlite3";
 import { json, Router } from "express";
-import { HttpError } from "../errors/http-error.js";
+import { HttpError } from "../../errors/http-error.js";
 import { createOrderSchema } from "./order.schema.js";
-import { createOrder, finishOrder, getOrder } from "./order.service.js";
+import type { OrderService } from "./order.types.js";
 
-export function createOrdersRouter(db: Database.Database) {
+export function createOrdersRouter(orders: OrderService) {
   const router = Router();
 
   router.get("/:id", (req, res) => {
     res.set("Cache-Control", "no-store");
-    res.json({ order: getOrder(db, req.params.id) });
+    res.json({ order: orders.getOrder(req.params.id) });
   });
 
   router.post("/:id/cancel", (req, res) => {
-    res.json({ order: finishOrder(db, req.params.id, "cancelled") });
+    res.json({ order: orders.finishOrder(req.params.id, "cancelled") });
   });
 
   router.post(
@@ -39,7 +38,7 @@ export function createOrdersRouter(db: Database.Database) {
         );
       }
 
-      const savedOrder = createOrder(db, order.data);
+      const savedOrder = orders.createOrder(order.data);
       res.status(201).json({ order: savedOrder });
     },
   );
